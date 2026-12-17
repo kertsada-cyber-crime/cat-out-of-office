@@ -18,21 +18,42 @@ LINE = (
 MAX_CHARS = 200
 
 
-def main() -> None:
-    if not (1 <= len(LINE) <= MAX_CHARS):
-        raise ValueError(f"line is {len(LINE)} chars, must be 1-{MAX_CHARS}")
-    if not LINE.strip():
-        raise ValueError("line must not be only whitespace")
-    if "\n" in LINE or "\r" in LINE:
-        raise ValueError("line must be a single line")
+def validate_line(line: str) -> str:
+    """Validate the entry line and return it unchanged.
 
+    The line must be a single non-blank line of 1-MAX_CHARS characters.
+    Raises ValueError on any violation; the returned value is always the
+    exact input string, byte for byte.
+    """
+    if not (1 <= len(line) <= MAX_CHARS):
+        raise ValueError(f"line is {len(line)} chars, must be 1-{MAX_CHARS}")
+    if not line.strip():
+        raise ValueError("line must not be only whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line")
+    return line
+
+
+def resolve_output_path() -> str:
+    """Return the path of the entry file, creating its directory."""
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
+    return os.path.join(out_dir, "entry.txt")
+
+
+def write_entry(line: str) -> str:
+    """Write the validated line with no trailing newline; return the path."""
+    path = resolve_output_path()
     # No trailing newline: the file is exactly the line, byte-identical
     # on every run.
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
+        f.write(line)
+    return path
+
+
+def main() -> None:
+    line = validate_line(LINE)
+    write_entry(line)
 
 
 if __name__ == "__main__":
